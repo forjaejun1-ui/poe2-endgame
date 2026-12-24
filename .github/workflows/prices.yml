@@ -1,0 +1,38 @@
+name: 시세 갱신
+# PC 없이 30분마다 poe.ninja 시세를 받아 prices 가지에 올린다.
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+  push:  # 갱신기를 고치면 바로 한 번 돌려 본다. main 이 아니면 받기만 하고 올리지는 않는다
+    paths: ['.github/**']
+permissions:
+  contents: write
+concurrency:
+  group: prices
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: prices
+          path: out
+      - run: python3 .github/scripts/prices.py out
+      - name: prices 가지에 올리기
+        if: github.ref_name == 'main'
+        working-directory: out
+        run: |
+          was=$(git rev-parse HEAD)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -q --orphan fresh
+          git add -A
+          git commit -qm "시세 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M')"
+          # 가지가 무거워지지 않게 늘 커밋 하나로 덮어쓴다. 그사이 다른 곳에서 올렸으면 그쪽을 둔다
+          if ! git push --force-with-lease=prices:"$was" origin HEAD:prices; then
+            [ "$(git ls-remote origin refs/heads/prices | cut -f1)" != "$was" ] || exit 1
+            echo '::warning::다른 곳에서 먼저 올려서 이번은 건너뜀'
+          fi
