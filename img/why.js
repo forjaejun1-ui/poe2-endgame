@@ -160,6 +160,8 @@ Bloodvial of Eldra|방어구의 접미어 하나를 골라서 "피의 징표"로
 Bloodvial of Komaki|무기의 접미어 하나를 골라서 "피의 징표"로 바꿔.|이번 리그에서 새로 나온 특수 옵션을 노리는 재료야.~
 Uncut Skill Gem (Level 20)|아무 스킬이나 20레벨 젬으로 만들거나, 있는 젬을 20레벨로 올려.|20레벨이 새길 수 있는 최고 등급이야. 주력 스킬을 끝까지 올리는 마지막 단계라 모든 빌드가 필요해.
 Uncut Spirit Gem (Level 20)|오라·전령·소환수 같은 유지형 스킬을 20레벨로 만들거나 올려.|20레벨이 새길 수 있는 최고 등급이야. 소환·오라 빌드는 이게 곧 주력 스킬이라 꼭 필요해.
+SkillGems|주력으로 쓰는 스킬을 20레벨로 바로 끼우는 젬이야.|20레벨은 미가공 스킬 젬 20레벨로만 새길 수 있어. 모든 빌드가 주력 스킬에 하나씩 필요해서 비싸. 급하지 않으면 19레벨부터 쓰면 훨씬 싸.
+SpiritGems|오라·전령·소환수 같은 유지형 스킬을 20레벨로 바로 끼우는 젬이야.|20레벨은 미가공 정신력 젬 20레벨로만 새길 수 있어. 급하지 않으면 19레벨부터 쓰면 훨씬 싸.
 Uncut Spirit Gem (Level 8)|유지형 스킬 젬을 8레벨로 만들어.|효과만 보면 비쌀 이유를 못 찾았어. 값이 튄 걸로 보여. 사지 마.~
 Mageblood|마법사의 유산 4개가 항상 켜져 있는 허리띠야. 같은 유산이 겹치면 효과가 25~50% 더 세져.|유산 하나가 모든 원소 저항 45%, 이동 속도 30%, 스킬 속도 30% 같은 큰 효과야. 빌드를 안 가리는 최고 허리띠이고, 붙은 유산 조합에 따라 값이 크게 달라.
 The Gnashing Sash|플라스크 회복이 최대 생명력을 넘겨서 쌓이는 허리띠야. 대신 초당 생명력 5%를 잃어.|최대 생명력을 넘겨 쌓는 효과는 다른 데서 얻기 힘들어. 타락한 연결부에서 나와서 물건이 적어.
@@ -384,7 +386,7 @@ function make(x){const k=kind(x),c=(C[x[2]]||{})[k];if(!c)return null;const b=x[
  const m=mat(c);if(!m)return null;let t=m.s,a=m.a;if(c[3]){const f=(C[x[2]]||{}).F,g=f&&mat(f);if(!g)return null;t+=g.s;a=g.a.concat(a)}
  const q={};a.forEach(z=>q[z[1]]=(q[z[1]]||0)+z[0]);return{o,t:t+o[4],l:Object.entries(q).map(([n,v])=>`${nm(n)[0]} ${num(v)}개`)}}
 const say=s=>{const g=/~$/.test(s);return esc(s.replace(/~$/,'')).replace(/\{(.+?)\}/g,(_,n)=>{const p=price(n.replace(/&#39;/g,"'").replace(/&amp;/g,'&'));return p==null?'비싼 값':won(p)})+(g?' <i>(추정)</i>':'')};
-window.WY=x=>{if(!LV||!dear(x))return'';const w=W[x[2]+'/'+x[3]]||W[x[2]]||[],k=kind(x),m=k?make(x):null,y=[],L=(t,h,c)=>`<p class="whx${c?' '+c:''}"><b>${t}</b>${h}</p>`;
+window.WY=x=>{if(!LV||!dear(x))return'';const w=W[x[2]+'/'+x[3]]||W[x[2]]||W[x[1]]||[],k=kind(x),m=k?make(x):null,y=[],L=(t,h,c)=>`<p class="whx${c?' '+c:''}"><b>${t}</b>${h}</p>`;
  if(k){const o=row(x[2],x[3].replace(/^\S+ /,'')),p=k==='M'?'룬숙련':'룬벼림';y.push(`원본을 재료로 강화한 <u>${p}</u> 버전이라 비싸. ${NV[x[2]]?`강화판이 ${NV[x[2]]}종류라 붙는 옵션이 서로 달라.`:x[1]==='UniqueWeapons'?'무기 기본 피해가 높아져서 후반까지 쓸 수 있어.':x[1]==='UniqueArmours'&&!NW.has(x[2])?'생명력이 바닥나도 버티게 해 주는 "룬 수호"가 붙어.':'기본 성능이 올라가.'}${o?` 원본은 ${won(o[4])}이야.`:''}`);if(o&&dear(o)&&w[1])y.push(say(w[1]))}
  else if(w[1])y.push(say(w[1]));
  if(!y.length)y.push(w[0]?'평소엔 이만큼 비싸지 않던 템이야. 최근에 값이 올랐는데 정확한 이유는 아직 확인 못 했어.':'이유는 아직 확인 못 했어. 최근에 값이 오른 템일 수 있으니 아래 숫자를 봐.');
@@ -394,6 +396,6 @@ window.WYT=W;
 /* 툴팁과 시세 창에 끼워 넣기 */
 const st=document.createElement('style');st.textContent='#tip .whx,.tt .whx{margin:6px 0;color:#d5d8dc;break-inside:avoid}#tip .whx .ud,#tip .whx .uc,#tip .whx .ue,.tt .whx .ud,.tt .whx .uc,.tt .whx .ue{display:inline}#tip .whx .ue,.tt .whx .ue{color:#eceef0}#tip .whx .ud,.tt .whx .ud{color:#f2c84b}#tip .whx .uc,.tt .whx .uc{color:#cda6ff}#tip .whx b,.tt .whx b{display:inline;font-size:inherit;color:#f2c84b;margin-right:7px}#tip .whx u,.tt .whx u{text-decoration:none;color:#eceef0;font-weight:600}#tip .whx i,.tt .whx i{font-style:normal;color:#a9adb4;font-size:.9em}#tip .whx small,.tt .whx small{color:#a9adb4;font-size:.9em}#tip .whx.g b,.tt .whx.g b{color:#6fd09f}#tip .whx.n,.tt .whx.n{color:#a9adb4}#tip .whx.n b,.tt .whx.n b{color:#a9adb4}';document.head.append(st);
 const best=n=>LV&&LV.i.filter(x=>x[2]===n).sort((a,b)=>a[4]-b[4])[0],old=tipHtml;
-tipHtml=el=>{let h=old(el);const d=el.dataset;if(!LV)return h;if(!h&&d.mk&&W[d.mk])h=`<b>${esc(W[d.mk][2]||nm(d.mk)[0])}</b>`;if(!h)return h;if(d.g!=null){const g=S.me.gear[+d.g];return g&&g[1]==='UNIQUE'?h+WY(row(g[2],g[3])||best(g[2])):h}if(d.mk)return h+WY(d.i!=null?LV.i.find(x=>x[0]===+d.i):best(d.mk));if(d.tip&&!/^fo\d+$/.test(d.tip))return h+WY(best(d.tip.replace(/^@/,'')));return h};
-const od=detail;detail=n=>{od(n);const x=LV.i.find(z=>z[0]===n),h=WY(x),b=$('pd');if(!h||!b)return;const t=b.querySelector('.tt');t?t.insertAdjacentHTML('beforeend',h):b.querySelector('.ft').insertAdjacentHTML('beforebegin',`<div class="tt">${h.replace(/^<hr>/,'')}</div>`)};
+tipHtml=el=>{let h=old(el);const d=el.dataset;if(!LV)return h;if(!h&&d.mk&&W[d.mk])h=`<b>${esc(W[d.mk][2]||nm(d.mk)[0])}</b>`;if(!h)return h;if(d.g!=null){const g=S.me.gear[+d.g];return g&&g[1]==='UNIQUE'?h+WY(row(g[2],g[3])||best(g[2])):h}if(d.mk)return h+WY(d.i!=null?lvN(+d.i):best(d.mk));if(d.tip&&!/^fo\d+$/.test(d.tip))return h+WY(best(d.tip.replace(/^@/,'')));return h};
+const od=detail;detail=n=>{od(n);const x=lvN(n),h=WY(x),b=$('pd');if(!h||!b)return;const t=b.querySelector('.tt');t?t.insertAdjacentHTML('beforeend',h):b.querySelector('.ft').insertAdjacentHTML('beforebegin',`<div class="tt">${h.replace(/^<hr>/,'')}</div>`)};
 })();
