@@ -6,6 +6,7 @@
 
 price.json  l 리그, t 시세 시각, c 확인 시각, e 못 받은 게 있으면 1, ex/ch 1딥당 엑잘/카옷,
             i [번호, 분류, 이름, 베이스, 딥 가격, 거래량, 1시간%, 24시간%, 7일%, 7일 흐름]
+            거래가 적은데 값이 최근 하루의 2배 넘게 튄 줄은 뒤에 null, null, 하루 가운뎃값이 더 붙는다
 hist.json   [[시각, ex, ch, "번호 순서대로 가격"], ...]
 keys.json   번호 순서대로 [분류, 이름, 베이스]. 번호는 한 번 정하면 바꾸지 않는다.
 """
@@ -13,6 +14,7 @@ import gzip, json, os, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from email.utils import parsedate_to_datetime
+from statistics import median
 
 API = 'https://poe.ninja/poe2/api/'
 EXCHANGE = ['Currency', 'Ritual', 'Fragments', 'Abyss', 'UncutGems', 'LineageSupportGems', 'Essences', 'Ultimatum',
@@ -111,6 +113,16 @@ def near(hist, t, want, lo, hi):
     return min(c, key=lambda s: abs(t - s[0] - want)) if c else None
 
 
+def usual(hist, t, n, price, vol):
+    """거래가 적은 아이템의 값이 최근 하루의 2배 넘게 튀었으면 그 하루의 가운뎃값"""
+    if vol is None or vol >= 20:
+        return None
+    day = [s[3].split(',') for s in hist if t - 26 * HOUR <= s[0] < t]
+    v = [float(s[n]) for s in day if n < len(s) and s[n]]
+    m = median(v) if len(v) >= 3 else 0
+    return float(f'{m:.4g}') if m and not m / 2 <= price <= m * 2 else None
+
+
 def build(old, hist, keys, league, got, now):
     """got: {분류: fetch 결과 또는 None}. 화폐를 못 받았으면 지난 값을 그대로 둔다."""
     if not got.get('Currency'):
@@ -151,7 +163,8 @@ def build(old, hist, keys, league, got, now):
                 if not s:
                     return None
                 return pct(ch, s[0]) if dv else pct(price, float(s[1][n] or 0) if n < len(s[1]) else 0)
-            items.append([n, kind, name, base, price, vol, change(A), change(B), d7, flow])
+            m = usual(hist, t, n, price, vol)
+            items.append([n, kind, name, base, price, vol, change(A), change(B), d7, flow] + ([None, None, m] if m else []))
     if not hist or t > hist[-1][0]:
         vals = [''] * len(keys)
         for x in items:
